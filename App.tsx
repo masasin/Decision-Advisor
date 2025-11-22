@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { INITIAL_STATE, generateId } from './constants';
+import { INITIAL_STATE, generateId, SAMPLE_PROJECT, EMPTY_PROJECT } from './constants';
 import { AppState, DecisionProject, Node } from './types';
 import { CriteriaManager } from './components/CriteriaManager';
 import { OptionsManager } from './components/OptionsManager';
@@ -45,7 +45,7 @@ const App: React.FC = () => {
     return INITIAL_STATE;
   });
 
-  const [activeTab, setActiveTab] = useState<Tab>('analysis');
+  const [activeTab, setActiveTab] = useState<Tab>('criteria');
   const [clipboardNode, setClipboardNode] = useState<Node | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [showHelp, setShowHelp] = useState(false);
@@ -99,11 +99,8 @@ const App: React.FC = () => {
 
   const handleNewProject = () => {
       const newProject: DecisionProject = {
+          ...EMPTY_PROJECT,
           id: generateId(),
-          name: 'New Decision',
-          criteria: [],
-          options: [],
-          root: { id: 'root', type: 'value', value: 0 },
           lastModified: Date.now()
       };
       setState(prev => ({
@@ -113,6 +110,34 @@ const App: React.FC = () => {
       }));
       setActiveTab('criteria');
       addToast("New project created", "success");
+  };
+
+  const handleLoadSample = (createNew: boolean = false) => {
+      // Deep copy the sample project
+      const sample = JSON.parse(JSON.stringify(SAMPLE_PROJECT));
+      sample.lastModified = Date.now();
+      
+      if (createNew) {
+          sample.id = generateId();
+          sample.name = "Sample: Relocation";
+          setState(prev => ({
+              ...prev,
+              projects: [...prev.projects, sample],
+              currentProjectId: sample.id
+          }));
+          addToast("Sample project created", "success");
+          setActiveTab('analysis'); 
+      } else {
+          // Overwrite current project data with sample data
+          // We keep the current ID to maintain navigation state
+          updateCurrentProject({
+              name: "Sample: Relocation",
+              criteria: sample.criteria,
+              options: sample.options,
+              root: sample.root
+          });
+          addToast("Sample data loaded", "success");
+      }
   };
 
   const handleDeleteProject = () => {
@@ -133,11 +158,8 @@ const App: React.FC = () => {
            // If it's the last project, we reset it to a new empty one
            if (prev.projects.length <= 1) {
               const resetProject: DecisionProject = {
+                  ...EMPTY_PROJECT,
                   id: generateId(),
-                  name: 'New Decision',
-                  criteria: [],
-                  options: [],
-                  root: { id: 'root', type: 'value', value: 0 },
                   lastModified: Date.now()
               };
               return {
@@ -226,7 +248,7 @@ const App: React.FC = () => {
   return (
     <div className="flex flex-col h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
       <ToastContainer toasts={toasts} removeToast={removeToast} />
-      {showHelp && <HelpDocs onClose={() => setShowHelp(false)} />}
+      {showHelp && <HelpDocs onClose={() => setShowHelp(false)} onLoadSample={() => handleLoadSample(true)} />}
       <ConfirmationModal 
         isOpen={showDeleteProjectModal}
         title="Delete Project"
@@ -359,6 +381,7 @@ const App: React.FC = () => {
             <CriteriaManager 
                 project={currentProject} 
                 onUpdate={updateCurrentProject}
+                onLoadSample={() => handleLoadSample(false)}
             />
             )}
             

@@ -1,10 +1,11 @@
+
 import { AppState, DecisionProject } from './types';
 
 // A simple ID generator since we can't import uuid easily without package.json in this env
 export const generateId = () => Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
 
-const defaultProject: DecisionProject = {
-    id: 'default-project',
+export const SAMPLE_PROJECT: DecisionProject = {
+    id: 'sample-project',
     name: 'Relocation Decision',
     lastModified: Date.now(),
     criteria: [
@@ -58,8 +59,17 @@ const defaultProject: DecisionProject = {
     }
 };
 
+export const EMPTY_PROJECT: DecisionProject = {
+    id: 'default-new',
+    name: 'New Decision',
+    lastModified: Date.now(),
+    criteria: [],
+    options: [],
+    root: { id: 'root', type: 'value', value: 0 }
+};
+
 export const INITIAL_STATE: AppState = {
-  projects: [defaultProject],
-  currentProjectId: 'default-project',
+  projects: [EMPTY_PROJECT],
+  currentProjectId: 'default-new',
   darkMode: true
 };

@@ -4,9 +4,10 @@ import { XIcon } from './Icons';
 
 interface Props {
     onClose: () => void;
+    onLoadSample?: () => void;
 }
 
-export const HelpDocs: React.FC<Props> = ({ onClose }) => {
+export const HelpDocs: React.FC<Props> = ({ onClose, onLoadSample }) => {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
             <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl w-full max-w-3xl max-h-[80vh] flex flex-col animate-fade-in border border-slate-200 dark:border-slate-700">
@@ -60,7 +61,15 @@ export const HelpDocs: React.FC<Props> = ({ onClose }) => {
                     </section>
                 </div>
 
-                <div className="p-6 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 rounded-b-xl flex justify-end">
+                <div className="p-6 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 rounded-b-xl flex justify-between items-center">
+                    {onLoadSample && (
+                        <button 
+                            onClick={() => { onLoadSample(); onClose(); }}
+                            className="text-sm text-primary dark:text-indigo-400 hover:underline"
+                        >
+                            Load Sample Project
+                        </button>
+                    )}
                     <button 
                         onClick={onClose}
                         className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-indigo-600 transition font-medium"

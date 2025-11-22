@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Criterion, DecisionProject } from '../types';
+import { DecisionProject } from '../types';
 import { TrashIcon, PlusIcon } from './Icons';
 import { generateId } from '../constants';
 import { cascadeDeleteLevel, cascadeRenameLevel, cascadeDeleteCriterion } from '../services/projectUtils';
@@ -9,9 +9,10 @@ import { ConfirmationModal } from './ConfirmationModal';
 interface Props {
   project: DecisionProject;
   onUpdate: (p: DecisionProject, undoAction?: () => void) => void;
+  onLoadSample?: () => void;
 }
 
-export const CriteriaManager: React.FC<Props> = ({ project, onUpdate }) => {
+export const CriteriaManager: React.FC<Props> = ({ project, onUpdate, onLoadSample }) => {
   const [newCriterionName, setNewCriterionName] = useState('');
   const [addingLevelFor, setAddingLevelFor] = useState<string | null>(null);
   const [newLevelName, setNewLevelName] = useState('');
@@ -179,6 +180,18 @@ export const CriteriaManager: React.FC<Props> = ({ project, onUpdate }) => {
           ))}
         </div>
       </div>
+      
+      {project.criteria.length === 0 && onLoadSample && (
+          <div className="flex flex-col items-center gap-6 mt-12 animate-fade-in">
+              <div className="text-primary font-bold text-lg">or</div>
+              <button 
+                onClick={onLoadSample}
+                className="border-2 border-primary/50 hover:border-primary text-primary hover:text-white hover:bg-primary px-8 py-4 rounded-xl text-lg font-bold transition-all duration-300 w-full max-w-sm shadow-sm hover:shadow-md"
+              >
+                  try a sample project
+              </button>
+          </div>
+      )}
     </div>
   );
 };
